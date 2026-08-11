@@ -227,6 +227,73 @@ nav {
         padding: 10px 14px;
         font-size: 13px;
     }
+
+    .hero {
+        padding: 0 20px;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+    .main-button,
+    .book-button {
+        width: 100%;
+        text-align: center;
+        min-width: 0;
+    }
+
+    .hero .book-button {
+        margin-left: 0;
+        margin-top: 12px;
+        display: block;
+    }
+
+    .modal-content {
+        width: auto;
+        max-width: calc(100% - 30px);
+        margin: 0 15px;
+        padding: 18px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+
+    .modal-content input[type="text"],
+    .modal-content input[type="tel"],
+    .modal-content input[type="date"],
+    .modal-content textarea,
+    .modal-content select {
+        font-size: 14px;
+    }
+
+    .bookings-page {
+        flex-direction: column;
+        padding: 90px 6% 60px;
+    }
+
+    .calendar,
+    .booking-list {
+        width: 100%;
+    }
+
+    .gallery-page {
+        padding: 100px 20px 70px;
+    }
+
+    .photo-grid {
+        columns: 1 100%;
+    }
+
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* shine animation keyframes */
@@ -866,6 +933,28 @@ footer {
         columns: 1;
     }
 
+    .main-button,
+    .book-button {
+        font-size: 12px;
+        padding: 10px 12px;
+    }
+
+    nav {
+        padding: 0 15px;
+    }
+
+    .modal-content {
+        padding: 16px;
+    }
+
+    .gallery-header h1 {
+        font-size: 50px;
+    }
+
+    .hero h1 {
+        font-size: 45px;
+    }
+
 }
 
 /* =====================================================
@@ -1468,6 +1557,10 @@ footer {
                 <input type="tel" name="phone" placeholder="+971..." required>
             </label>
 
+            <label>Location
+                <input type="text" name="location" placeholder="Event location / venue">
+            </label>
+
             <label>Preferred Date
                 <input type="date" name="date">
             </label>
@@ -1479,6 +1572,8 @@ footer {
             <label>Additional details
                 <textarea name="details" rows="3" placeholder="Message / requirements"></textarea>
             </label>
+
+            <p id="bookingSuccessMessage" style="display:none; color:#a6ff8f; margin-top:12px;">Booking received — we will contact you soon.</p>
 
             <div class="modal-actions">
                 <button type="submit" class="main-button">Send Booking (WhatsApp + Messenger)</button>
@@ -2121,6 +2216,7 @@ function submitBooking(event) {
 
     const services = Array.from(form.querySelectorAll('input[name="service"]:checked')).map(i => i.value);
     const eventType = form.eventType.value || '';
+    const location = form.location.value || '';
     const name = form.name.value || '';
     const date = form.date.value || '';
     const phone = form.phone.value || '';
@@ -2136,6 +2232,7 @@ function submitBooking(event) {
     formalMessageParts.push(`Hello — this is ${name}.`);
     formalMessageParts.push(`I request booking for ${services.join(', ')} (event: ${eventType}).`);
     if (date) formalMessageParts.push(`Date: ${date}` + (form.time && form.time.value ? ` at ${form.time.value}` : ''));
+    formalMessageParts.push(`Location: ${location}`);
     formalMessageParts.push(`Contact: ${phone}.`);
     if (details) formalMessageParts.push(`Additional info: ${details}`);
 
@@ -2153,6 +2250,7 @@ function submitBooking(event) {
         id: 'b_' + Date.now(),
         services,
         eventType,
+        location,
         name,
         date,
         time: form.time && form.time.value ? form.time.value : '',
@@ -2174,7 +2272,17 @@ function submitBooking(event) {
     window.open(waUrl, '_blank');
     window.open(fbMessenger, '_blank');
 
-    closeBookingModal();
+    const successEl = document.getElementById('bookingSuccessMessage');
+    if (successEl) {
+        successEl.style.display = 'block';
+    }
+
+    setTimeout(() => {
+        closeBookingModal();
+        if (successEl) {
+            successEl.style.display = 'none';
+        }
+    }, 2200);
 }
 
 /* =====================================================
